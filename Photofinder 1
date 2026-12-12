@@ -1,4 +1,5 @@
 
+
 name: Build PhotoFinder APK
 
 on:
@@ -20,13 +21,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Accept Android SDK licenses
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android licenses
         run: yes | sdkmanager --licenses
 
-      - name: Install Android SDK
-        run: |
-          sdkmanager "platforms;android-35" \
-            "build-tools;35.0.0"
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -43,7 +45,6 @@ jobs:
             echo "Android project files not found"
             exit 1
           fi
-
           gradle -p "$DIR" --no-daemon assembleDebug
 
       - name: Upload APK

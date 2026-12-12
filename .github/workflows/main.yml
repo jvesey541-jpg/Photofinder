@@ -4,13 +4,14 @@ name: Build PhotoFinder APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Download project
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Java
@@ -19,19 +20,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses
 
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          sdkmanager "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Find and build project
-        id: build
+      - name: Build PhotoFinder
         run: |
           if [ -f settings.gradle.kts ]; then
             DIR="."
@@ -41,12 +43,14 @@ jobs:
             echo "Android project files not found"
             exit 1
           fi
-          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+
           gradle -p "$DIR" --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PhotoFinder-APK
-          path: ${{ steps.build.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            PhotoFinder/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

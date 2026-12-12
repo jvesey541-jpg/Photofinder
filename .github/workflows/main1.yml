@@ -1,5 +1,10 @@
 
 
+      - name: Extract Android project
+        run: |
+          unzip -o PhotoFinder-Android-Source.zip -d .
+          ls -la PhotoFinder
+
 name: Build PhotoFinder APK
 
 on:
